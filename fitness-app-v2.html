@@ -1,0 +1,1089 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="theme-color" content="#667eea">
+    <title>FitTracker Pro</title>
+    <script crossorigin src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
+    <script crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
+    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: #fafafa;
+            min-height: 100vh;
+            -webkit-font-smoothing: antialiased;
+            -moz-osx-font-smoothing: grayscale;
+            -webkit-tap-highlight-color: transparent;
+            touch-action: manipulation;
+            overflow-x: hidden;
+            color: #1a1a1a;
+        }
+
+        .app-container {
+            max-width: 600px;
+            margin: 0 auto;
+            min-height: 100vh;
+            min-height: -webkit-fill-available;
+            background: white;
+            padding-bottom: env(safe-area-inset-bottom);
+        }
+
+        .header {
+            background: white;
+            border-bottom: 1px solid #e5e5e5;
+            padding: 24px 20px;
+            padding-top: max(24px, env(safe-area-inset-top));
+        }
+
+        .header h1 {
+            font-size: 24px;
+            font-weight: 600;
+            color: #1a1a1a;
+            letter-spacing: -0.5px;
+        }
+        .header p {
+            font-size: 14px;
+            color: #666;
+            margin-top: 4px;
+            font-weight: 400;
+        }
+
+        .content {
+            padding: 20px;
+            padding-bottom: calc(20px + env(safe-area-inset-bottom));
+        }
+
+        .btn {
+            width: 100%;
+            padding: 16px 20px;
+            font-size: 15px;
+            font-weight: 500;
+            border: 1px solid #e5e5e5;
+            border-radius: 8px;
+            cursor: pointer;
+            margin-bottom: 12px;
+            transition: all 0.2s ease;
+            min-height: 56px;
+            -webkit-appearance: none;
+            appearance: none;
+            -webkit-user-select: none;
+            user-select: none;
+            background: white;
+            color: #1a1a1a;
+            text-align: left;
+        }
+
+        .btn:active {
+            transform: scale(0.98);
+            background: #f9f9f9;
+        }
+
+        .btn-primary {
+            background: #1a1a1a;
+            color: white;
+            border: 1px solid #1a1a1a;
+        }
+
+        .btn-primary:active {
+            background: #333;
+        }
+
+        .btn-success {
+            background: #10b981;
+            color: white;
+            border: 1px solid #10b981;
+        }
+
+        .btn-success:active {
+            background: #059669;
+        }
+
+        .btn-warning {
+            background: white;
+            color: #1a1a1a;
+            border: 1px solid #e5e5e5;
+        }
+
+        .btn-info {
+            background: white;
+            color: #1a1a1a;
+            border: 1px solid #e5e5e5;
+        }
+
+        .btn-secondary {
+            background: #f5f5f5;
+            color: #666;
+            border: 1px solid #e5e5e5;
+        }
+
+        .card {
+            background: #fafafa;
+            border-radius: 8px;
+            padding: 20px;
+            margin-bottom: 16px;
+            border: 1px solid #e5e5e5;
+        }
+
+        .card h3 {
+            color: #1a1a1a;
+            margin-bottom: 8px;
+            font-size: 16px;
+            font-weight: 600;
+        }
+
+        .card p {
+            color: #666;
+            font-size: 14px;
+            line-height: 1.5;
+        }
+
+        .back-btn {
+            background: transparent;
+            color: #1a1a1a;
+            padding: 12px 16px;
+            border: none;
+            cursor: pointer;
+            margin-bottom: 16px;
+            font-size: 15px;
+            font-weight: 500;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        .back-btn:active {
+            opacity: 0.6;
+        }
+
+        .timer-screen {
+            text-align: center;
+            padding: 40px 20px;
+        }
+
+        .timer-display {
+            font-size: 72px;
+            font-weight: 300;
+            color: #1a1a1a;
+            margin: 48px 0;
+            -webkit-user-select: none;
+            user-select: none;
+            letter-spacing: -2px;
+        }
+
+        @media (max-width: 480px) {
+            .header h1 { font-size: 22px; }
+            .header p { font-size: 13px; }
+            .btn { font-size: 15px; padding: 14px 18px; min-height: 54px; }
+            .timer-display { font-size: 60px; margin: 40px 0; }
+            .rep-phase h2 { font-size: 24px; }
+            .completion-icon { font-size: 48px; }
+            .completion-title { font-size: 24px; }
+            .content { padding: 16px; padding-bottom: calc(16px + env(safe-area-inset-bottom)); }
+        }
+
+        @media (max-width: 375px) {
+            .timer-display { font-size: 52px; }
+            .btn { font-size: 14px; }
+        }
+
+        .timer-display.warning {
+            color: #ef4444;
+        }
+
+        .rep-phase {
+            background: #1a1a1a;
+            color: white;
+            padding: 40px 24px;
+            border-radius: 8px;
+            margin: 32px 0;
+        }
+
+        .rep-phase h2 {
+            font-size: 28px;
+            font-weight: 600;
+            margin-bottom: 8px;
+        }
+
+        .rep-phase p {
+            font-size: 16px;
+            color: rgba(255,255,255,0.8);
+            font-weight: 400;
+        }
+
+        .exercise-item {
+            background: #fafafa;
+            border: 1px solid #e5e5e5;
+            border-radius: 8px;
+            padding: 20px;
+            margin-bottom: 12px;
+        }
+
+        .badge {
+            display: inline-block;
+            padding: 6px 12px;
+            border-radius: 6px;
+            font-size: 12px;
+            font-weight: 500;
+            background: #f5f5f5;
+            color: #666;
+            margin-right: 8px;
+            border: 1px solid #e5e5e5;
+        }
+
+        .completion-screen {
+            text-align: center;
+            padding: 40px 20px;
+        }
+
+        .completion-icon {
+            font-size: 64px;
+            color: #10b981;
+        }
+        .completion-title {
+            font-size: 28px;
+            font-weight: 600;
+            color: #1a1a1a;
+            margin: 24px 0 16px 0;
+        }
+
+        .meal-card {
+            background: #fafafa;
+            border: 1px solid #e5e5e5;
+            border-radius: 8px;
+            padding: 16px;
+            margin-bottom: 12px;
+        }
+
+        .meal-header {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+        }
+
+        .meal-checkbox {
+            width: 24px;
+            height: 24px;
+            min-width: 24px;
+            cursor: pointer;
+            -webkit-appearance: none;
+            appearance: none;
+            border: 2px solid #d1d5db;
+            border-radius: 6px;
+            background: white;
+            position: relative;
+            transition: all 0.2s ease;
+        }
+
+        .meal-checkbox:checked {
+            background: #1a1a1a;
+            border-color: #1a1a1a;
+        }
+
+        .meal-checkbox:checked::after {
+            content: '✓';
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            color: white;
+            font-size: 14px;
+            font-weight: 600;
+        }
+
+        .meal-info { flex: 1; }
+        .meal-name {
+            font-size: 15px;
+            font-weight: 600;
+            color: #1a1a1a;
+            margin-bottom: 4px;
+        }
+        .meal-time {
+            font-size: 13px;
+            color: #666;
+            font-weight: 400;
+        }
+        .meal-calories {
+            font-size: 15px;
+            font-weight: 600;
+            color: #1a1a1a;
+        }
+
+        .progress-bar {
+            width: 100%;
+            height: 4px;
+            background: #e5e5e5;
+            border-radius: 2px;
+            overflow: hidden;
+            margin: 20px 0;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: #1a1a1a;
+            transition: width 0.3s ease;
+        }
+
+        .phase-selector {
+            display: flex;
+            gap: 8px;
+            margin-bottom: 24px;
+        }
+
+        .phase-btn {
+            flex: 1;
+            padding: 10px 16px;
+            font-size: 13px;
+            font-weight: 500;
+            border: 1px solid #e5e5e5;
+            background: white;
+            color: #666;
+            border-radius: 6px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .phase-btn.active {
+            background: #1a1a1a;
+            color: white;
+            border-color: #1a1a1a;
+        }
+
+        .tab-nav {
+            display: flex;
+            gap: 8px;
+            margin-bottom: 24px;
+        }
+
+        .tab-btn {
+            flex: 1;
+            padding: 12px;
+            border: 1px solid #e5e5e5;
+            background: white;
+            color: #666;
+            cursor: pointer;
+            font-weight: 500;
+            font-size: 14px;
+            border-radius: 6px;
+            transition: all 0.2s ease;
+        }
+
+        .tab-btn.active {
+            background: #1a1a1a;
+            color: white;
+            border-color: #1a1a1a;
+        }
+
+        .alert {
+            padding: 16px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            background: #fafafa;
+            color: #666;
+            border: 1px solid #e5e5e5;
+            font-size: 14px;
+            line-height: 1.5;
+        }
+
+        .alert strong {
+            color: #1a1a1a;
+            font-weight: 600;
+        }
+
+        /* Hide scrollbar for day selector */
+        .day-scroll-container {
+            -webkit-overflow-scrolling: touch;
+            scrollbar-width: none;
+            -ms-overflow-style: none;
+        }
+
+        .day-scroll-container::-webkit-scrollbar {
+            display: none;
+        }
+
+        /* Prevent pull-to-refresh on iOS */
+        body {
+            overscroll-behavior-y: contain;
+        }
+
+        /* Better touch targets */
+        @media (pointer: coarse) {
+            .btn {
+                min-height: 64px;
+            }
+            .back-btn {
+                min-height: 48px;
+                min-width: 100px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div id="root"></div>
+
+    <script type="text/babel">
+        const { useState, useEffect, useRef } = React;
+
+        // Données d'entraînement
+        const workouts = {
+            A: {
+                name: 'Séance A - Push',
+                desc: 'Pectoraux, Épaules, Triceps',
+                exercises: [
+                    { name: 'Développé couché barre', sets: 4, reps: '6-8', rest: 120, tips: 'Gardez les pieds bien ancrés au sol' },
+                    { name: 'Développé incliné haltères', sets: 3, reps: '8-10', rest: 90, tips: 'Banc incliné à 30-45°' },
+                    { name: 'Élévations latérales', sets: 3, reps: '12-15', rest: 60, tips: 'Coudes légèrement fléchis' },
+                    { name: 'Dips ou machine triceps', sets: 3, reps: '10-12', rest: 75, tips: 'Descendez jusqu\'à 90°' },
+                    { name: 'Extension triceps poulie', sets: 3, reps: '12-15', rest: 60, tips: 'Coudes fixes près du corps' }
+                ]
+            },
+            B: {
+                name: 'Séance B - Dos/Biceps',
+                desc: 'Dos, Biceps',
+                exercises: [
+                    { name: 'Tractions ou tirage poulie', sets: 4, reps: '6-10', rest: 120, tips: 'Prise large, contractez les omoplates' },
+                    { name: 'Rowing barre', sets: 3, reps: '8-10', rest: 90, tips: 'Dos droit, tirez vers le ventre' },
+                    { name: 'Tirage horizontal', sets: 3, reps: '10-12', rest: 75, tips: 'Tirez vers le sternum' },
+                    { name: 'Curl barre', sets: 3, reps: '8-10', rest: 60, tips: 'Coudes fixes, montée contrôlée' },
+                    { name: 'Curl incliné', sets: 3, reps: '10-12', rest: 60, tips: 'Banc à 45°, mouvement contrôlé' }
+                ]
+            },
+            C: {
+                name: 'Séance C - Jambes',
+                desc: 'Jambes, Core, Abdominaux',
+                exercises: [
+                    { name: 'Squat ou presse', sets: 4, reps: '6-8', rest: 180, tips: 'Descendez parallèle, dos droit' },
+                    { name: 'Fentes bulgares', sets: 3, reps: '10-12', rest: 90, tips: 'Genou ne dépasse pas la pointe' },
+                    { name: 'Leg curl', sets: 3, reps: '10-12', rest: 75, tips: 'Montée explosive, descente contrôlée' },
+                    { name: 'Mollets', sets: 3, reps: '12-15', rest: 60, tips: 'Extension complète en haut' },
+                    { name: 'Gainage', sets: 3, reps: '45-60s', rest: 30, tips: 'Corps aligné, abdos contractés' }
+                ]
+            }
+        };
+
+        // Hook Timer
+        function useTimer() {
+            const [seconds, setSeconds] = useState(0);
+            const [active, setActive] = useState(false);
+            const intervalRef = useRef(null);
+
+            useEffect(() => {
+                if (active && seconds > 0) {
+                    intervalRef.current = setInterval(() => {
+                        setSeconds(s => s - 1);
+                    }, 1000);
+                } else if (seconds === 0 && active) {
+                    setActive(false);
+                }
+                return () => clearInterval(intervalRef.current);
+            }, [active, seconds]);
+
+            const start = (sec) => {
+                setSeconds(sec);
+                setActive(true);
+            };
+
+            const stop = () => {
+                setActive(false);
+                clearInterval(intervalRef.current);
+            };
+
+            const reset = () => {
+                setSeconds(0);
+                setActive(false);
+                clearInterval(intervalRef.current);
+            };
+
+            return { seconds, active, start, stop, reset };
+        }
+
+        // Écran d'accueil
+        function HomeScreen({ onSelectWorkout, onNutrition }) {
+            return (
+                <div className="content">
+                    <div className="alert">
+                        <strong>Bienvenue</strong><br/>
+                        Choisissez votre séance d'entraînement ou accédez à votre plan nutritionnel.
+                    </div>
+
+                    <h2 style={{margin: '24px 0 16px 0', color: '#1a1a1a', fontSize: '18px', fontWeight: '600'}}>Entraînement</h2>
+
+                    <button className="btn btn-primary" onClick={() => onSelectWorkout('A')}>
+                        <div style={{display: 'flex', flexDirection: 'column', alignItems: 'flex-start', gap: '4px'}}>
+                            <span style={{fontSize: '15px', fontWeight: '600'}}>Séance A - Push</span>
+                            <small style={{fontSize: '13px', opacity: 0.7, fontWeight: '400'}}>Pecs, Épaules, Triceps</small>
+                        </div>
+                    </button>
+
+                    <button className="btn btn-success" onClick={() => onSelectWorkout('B')}>
+                        <div style={{display: 'flex', flexDirection: 'column', alignItems: 'flex-start', gap: '4px'}}>
+                            <span style={{fontSize: '15px', fontWeight: '600'}}>Séance B - Dos/Biceps</span>
+                            <small style={{fontSize: '13px', opacity: 0.7, fontWeight: '400'}}>Dos, Biceps</small>
+                        </div>
+                    </button>
+
+                    <button className="btn btn-warning" onClick={() => onSelectWorkout('C')}>
+                        <div style={{display: 'flex', flexDirection: 'column', alignItems: 'flex-start', gap: '4px'}}>
+                            <span style={{fontSize: '15px', fontWeight: '600'}}>Séance C - Jambes</span>
+                            <small style={{fontSize: '13px', opacity: 0.7, fontWeight: '400'}}>Jambes, Core</small>
+                        </div>
+                    </button>
+
+                    <hr style={{margin: '32px 0', border: 'none', borderTop: '1px solid #e5e5e5'}}/>
+
+                    <h2 style={{margin: '24px 0 16px 0', color: '#1a1a1a', fontSize: '18px', fontWeight: '600'}}>Nutrition</h2>
+
+                    <button className="btn btn-info" onClick={onNutrition}>
+                        <div style={{display: 'flex', flexDirection: 'column', alignItems: 'flex-start', gap: '4px'}}>
+                            <span style={{fontSize: '15px', fontWeight: '600'}}>Plan Nutritionnel</span>
+                            <small style={{fontSize: '13px', opacity: 0.7, fontWeight: '400'}}>Suivi des repas et macros</small>
+                        </div>
+                    </button>
+                </div>
+            );
+        }
+
+        // Vue d'ensemble séance
+        function WorkoutView({ type, onStart, onBack }) {
+            const workout = workouts[type];
+
+            return (
+                <div className="content">
+                    <button className="back-btn" onClick={onBack}>← Retour</button>
+
+                    <div className="card">
+                        <h3>{workout.name}</h3>
+                        <p>{workout.desc}</p>
+                        <p><strong>{workout.exercises.length} exercices</strong></p>
+                    </div>
+
+                    {workout.exercises.map((ex, i) => (
+                        <div key={i} className="exercise-item">
+                            <div style={{fontWeight: 'bold', marginBottom: '8px'}}>
+                                {i + 1}. {ex.name}
+                            </div>
+                            <div style={{marginBottom: '10px'}}>
+                                <span className="badge">{ex.sets} séries</span>
+                                <span className="badge">{ex.reps} reps</span>
+                                <span className="badge">{ex.rest}s repos</span>
+                            </div>
+                            <p style={{fontSize: '13px', color: '#666', marginBottom: '12px', lineHeight: '1.5'}}>
+                                {ex.tips}
+                            </p>
+                            <button className="btn btn-primary" style={{padding: '14px 20px', fontSize: '14px'}} onClick={() => onStart(i)}>
+                                Commencer
+                            </button>
+                        </div>
+                    ))}
+                </div>
+            );
+        }
+
+        // Exécution exercice
+        function ExerciseView({ type, index, onNext, onBack }) {
+            const workout = workouts[type];
+            const ex = workout.exercises[index];
+            const [set, setSet] = useState(1);
+            const [phase, setPhase] = useState('ready');
+            const timer = useTimer();
+
+            // Réinitialiser l'état quand l'exercice change
+            useEffect(() => {
+                setSet(1);
+                setPhase('ready');
+                timer.reset();
+            }, [index]);
+
+            const formatTime = (s) => {
+                const m = Math.floor(s / 60);
+                const sec = s % 60;
+                return `${String(m).padStart(2, '0')}:${String(sec).padStart(2, '0')}`;
+            };
+
+            const startReps = () => setPhase('reps');
+            const doneReps = () => {
+                setPhase('rest');
+                timer.start(ex.rest);
+            };
+            const nextSet = () => {
+                if (set < ex.sets) {
+                    setSet(set + 1);
+                    setPhase('reps');
+                    timer.reset();
+                } else {
+                    setPhase('done');
+                }
+            };
+
+            if (phase === 'done') {
+                const isLast = index === workout.exercises.length - 1;
+                return (
+                    <div className="completion-screen">
+                        <div className="completion-icon">✓</div>
+                        <h2 className="completion-title">Exercice terminé</h2>
+                        <div className="card">
+                            <h3>{ex.name}</h3>
+                            <p><strong>{ex.sets}</strong> séries × <strong>{ex.reps}</strong> reps</p>
+                        </div>
+                        {!isLast ? (
+                            <button className="btn btn-success" onClick={() => onNext(index + 1)}>
+                                Exercice suivant
+                            </button>
+                        ) : (
+                            <button className="btn btn-success" onClick={onBack}>
+                                Terminer l'entraînement
+                            </button>
+                        )}
+                        <button className="btn btn-secondary" onClick={onBack}>
+                            Retour au récapitulatif
+                        </button>
+                    </div>
+                );
+            }
+
+            return (
+                <div className="timer-screen">
+                    <button className="back-btn" onClick={onBack}>← Retour</button>
+
+                    <h2 style={{fontSize: '24px', color: '#667eea', marginBottom: '10px'}}>
+                        {ex.name}
+                    </h2>
+                    <p style={{fontSize: '16px', color: '#666', marginBottom: '20px'}}>
+                        Série {set} sur {ex.sets}
+                    </p>
+
+                    <div className="progress-bar">
+                        <div className="progress-fill" style={{width: `${(set / ex.sets) * 100}%`}} />
+                    </div>
+
+                    {phase === 'ready' && (
+                        <>
+                            <div className="card" style={{textAlign: 'left', margin: '24px 0'}}>
+                                <h4 style={{marginBottom: '10px', fontSize: '14px', fontWeight: '600', color: '#1a1a1a'}}>Conseils</h4>
+                                <p style={{fontSize: '14px', lineHeight: '1.5'}}>{ex.tips}</p>
+                            </div>
+                            <button className="btn btn-primary" onClick={startReps}>
+                                Démarrer la série {set}
+                            </button>
+                        </>
+                    )}
+
+                    {phase === 'reps' && (
+                        <>
+                            <div className="rep-phase">
+                                <h2>En cours</h2>
+                                <p>Effectuez {ex.reps} répétitions</p>
+                            </div>
+                            <button className="btn btn-success" onClick={doneReps}>
+                                Répétitions terminées
+                            </button>
+                        </>
+                    )}
+
+                    {phase === 'rest' && (
+                        <>
+                            <p style={{fontSize: '16px', color: '#666', margin: '20px 0', fontWeight: '500'}}>
+                                Temps de repos
+                            </p>
+                            <div className={`timer-display ${timer.seconds <= 10 ? 'warning' : ''}`}>
+                                {formatTime(timer.seconds)}
+                            </div>
+                            {timer.seconds === 0 && (
+                                <button className="btn btn-success" onClick={nextSet}>
+                                    {set < ex.sets ? 'Série suivante' : 'Terminer l\'exercice'}
+                                </button>
+                            )}
+                            {timer.seconds > 0 && (
+                                <button className="btn btn-secondary" onClick={() => { timer.stop(); nextSet(); }}>
+                                    Passer le repos
+                                </button>
+                            )}
+                        </>
+                    )}
+                </div>
+            );
+        }
+
+        // Nutrition
+        function NutritionView({ onBack }) {
+            const [phase, setPhase] = useState(1);
+            const [currentDay, setCurrentDay] = useState(1);
+            const [meals, setMeals] = useState(() => {
+                // Check if we have saved data and if it's from this week
+                const saved = localStorage.getItem('fittracker_meals');
+                const savedWeek = localStorage.getItem('fittracker_week');
+                const currentWeek = getWeekNumber(new Date());
+
+                if (saved && savedWeek && parseInt(savedWeek) === currentWeek) {
+                    return JSON.parse(saved);
+                }
+
+                // Reset if new week or no saved data
+                return { 1: {}, 2: {}, 3: {}, 4: {}, 5: {}, 6: {}, 7: {} };
+            });
+            const [selectedMeal, setSelectedMeal] = useState(null);
+
+            // Get week number
+            function getWeekNumber(date) {
+                const d = new Date(Date.UTC(date.getFullYear(), date.getMonth(), date.getDate()));
+                const dayNum = d.getUTCDay() || 7;
+                d.setUTCDate(d.getUTCDate() + 4 - dayNum);
+                const yearStart = new Date(Date.UTC(d.getUTCFullYear(), 0, 1));
+                return Math.ceil((((d - yearStart) / 86400000) + 1) / 7);
+            }
+
+            // Save meals to localStorage whenever they change
+            useEffect(() => {
+                localStorage.setItem('fittracker_meals', JSON.stringify(meals));
+                localStorage.setItem('fittracker_week', getWeekNumber(new Date()).toString());
+            }, [meals]);
+
+            const mealData = {
+                1: {
+                    id: 1, name: 'Petit-déjeuner', time: '07:00-08:00', cal: 850,
+                    foods: {
+                        1: ['70g flocons d\'avoine', '200ml lait entier', '100g skyr', '1 banane', '15g poudre d\'amande', '1 œuf dur + 1 tranche pain complet'],
+                        2: ['70g flocons d\'avoine', '200ml lait entier', '100g skyr', '1 banane', '15g poudre d\'amande', '1 œuf dur + 1 tranche pain complet'],
+                        3: ['70g flocons d\'avoine', '200ml lait entier', '100g skyr', '1 banane', '15g poudre d\'amande', '2 œufs durs + 1 tranche pain complet']
+                    },
+                    supplements: [],
+                    macros: { protein: 45, carbs: 95, fat: 25 }
+                },
+                2: {
+                    id: 2, name: 'Déjeuner', time: '12:00-13:00', cal: 950,
+                    foods: {
+                        1: ['150g riz complet', '200g poulet', 'Légumes variés', '1 c. à soupe huile d\'olive', '1 fruit'],
+                        2: ['180g riz complet', '200g poulet', 'Légumes variés', '1 c. à soupe huile d\'olive', '1 fruit'],
+                        3: ['180g riz complet', '220g poulet', 'Légumes variés', '2 c. à soupe huile d\'olive', '1 fruit']
+                    },
+                    supplements: [],
+                    macros: { protein: 50, carbs: 110, fat: 18 }
+                },
+                3: {
+                    id: 3, name: 'Post-entraînement', time: 'Immédiatement après', cal: 50,
+                    foods: {
+                        1: ['250ml jus de fruits ou eau', '5g Créatine monohydrate'],
+                        2: ['250ml jus de fruits ou eau', '5g Créatine monohydrate'],
+                        3: ['250ml jus de fruits ou eau', '5g Créatine monohydrate']
+                    },
+                    supplements: ['5g Créatine monohydrate'],
+                    macros: { protein: 0, carbs: 12, fat: 0 }
+                },
+                4: {
+                    id: 4, name: 'Collation', time: '16:00-17:00', cal: 750,
+                    foods: {
+                        1: ['5 pancakes maison', '1 fruit', '15g poudre d\'amande'],
+                        2: ['6 pancakes maison', '1 fruit', '20g poudre d\'amande'],
+                        3: ['7 pancakes maison', '2 fruits', '20g poudre d\'amande']
+                    },
+                    supplements: [],
+                    macros: { protein: 30, carbs: 95, fat: 20 }
+                },
+                5: {
+                    id: 5, name: 'Dîner', time: '19:00-20:00', cal: 750,
+                    foods: {
+                        1: ['100g pâtes semi-complètes', '150g viande ou œufs', 'Légumes', '1 c. à soupe huile', '1 yaourt nature'],
+                        2: ['120g pâtes semi-complètes', '160g viande ou œufs', 'Légumes', '1 c. à soupe huile', '1 yaourt nature'],
+                        3: ['150g pâtes semi-complètes', '180g viande ou œufs', 'Légumes', '2 c. à soupe huile', '1 yaourt nature']
+                    },
+                    supplements: [],
+                    macros: { protein: 45, carbs: 80, fat: 22 }
+                },
+                6: {
+                    id: 6, name: 'Avant de dormir', time: '22:00-23:00', cal: 350,
+                    foods: {
+                        1: ['150g fromage blanc 3%', '15g poudre d\'amande', '1 c. à soupe miel'],
+                        2: ['180g fromage blanc 3%', '20g poudre d\'amande', '1 c. à soupe miel'],
+                        3: ['200g fromage blanc 3%', '20g poudre d\'amande', '1 c. à soupe miel']
+                    },
+                    supplements: [],
+                    macros: { protein: 25, carbs: 30, fat: 12 }
+                }
+            };
+
+            const mealList = Object.values(mealData);
+
+            const phases = [
+                { id: 1, name: 'Sem. 1-4', cal: 3200 },
+                { id: 2, name: 'Sem. 5-8', cal: 3500 },
+                { id: 3, name: 'Sem. 9-16', cal: 3900 }
+            ];
+
+            const currentPhase = phases.find(p => p.id === phase);
+            const currentDayMeals = meals[currentDay] || {};
+            const totalCal = mealList.reduce((sum, m) => sum + (currentDayMeals[m.id] ? m.cal : 0), 0);
+            const completed = Object.values(currentDayMeals).filter(Boolean).length;
+            const compliance = Math.round((completed / mealList.length) * 100);
+
+            const daysOfWeek = ['Lun', 'Mar', 'Mer', 'Jeu', 'Ven', 'Sam', 'Dim'];
+
+            const toggleMeal = (mealId) => {
+                setMeals({
+                    ...meals,
+                    [currentDay]: {
+                        ...currentDayMeals,
+                        [mealId]: !currentDayMeals[mealId]
+                    }
+                });
+            };
+
+            const resetWeek = () => {
+                if (confirm('Êtes-vous sûr de vouloir réinitialiser tous les repas de la semaine ?')) {
+                    setMeals({ 1: {}, 2: {}, 3: {}, 4: {}, 5: {}, 6: {}, 7: {} });
+                    localStorage.removeItem('fittracker_meals');
+                }
+            };
+
+            // Si un repas est sélectionné, afficher ses détails
+            if (selectedMeal) {
+                const meal = mealData[selectedMeal];
+                const foods = meal.foods[phase];
+
+                return (
+                    <div className="content">
+                        <button className="back-btn" onClick={() => setSelectedMeal(null)}>← Retour</button>
+
+                        <div className="card">
+                            <h2 style={{fontSize: '20px', color: '#1a1a1a', marginBottom: '8px', fontWeight: '600'}}>
+                                {meal.name}
+                            </h2>
+                            <p style={{fontSize: '14px', color: '#666', marginBottom: '12px'}}>
+                                {meal.time}
+                            </p>
+                            <p style={{fontSize: '18px', fontWeight: '600', color: '#1a1a1a'}}>
+                                {meal.cal} kcal
+                            </p>
+                        </div>
+
+                        <div style={{display: 'flex', justifyContent: 'space-around', padding: '20px', background: '#fafafa', borderRadius: '8px', marginBottom: '16px', border: '1px solid #e5e5e5'}}>
+                            <div style={{textAlign: 'center'}}>
+                                <div style={{fontSize: '12px', color: '#666', marginBottom: '4px'}}>Protéines</div>
+                                <div style={{fontSize: '18px', fontWeight: '600', color: '#1a1a1a'}}>{meal.macros.protein}g</div>
+                            </div>
+                            <div style={{textAlign: 'center'}}>
+                                <div style={{fontSize: '12px', color: '#666', marginBottom: '4px'}}>Glucides</div>
+                                <div style={{fontSize: '18px', fontWeight: '600', color: '#1a1a1a'}}>{meal.macros.carbs}g</div>
+                            </div>
+                            <div style={{textAlign: 'center'}}>
+                                <div style={{fontSize: '12px', color: '#666', marginBottom: '4px'}}>Lipides</div>
+                                <div style={{fontSize: '18px', fontWeight: '600', color: '#1a1a1a'}}>{meal.macros.fat}g</div>
+                            </div>
+                        </div>
+
+                        <div className="card">
+                            <h3 style={{fontSize: '16px', marginBottom: '12px', fontWeight: '600'}}>Aliments</h3>
+                            <ul style={{listStyle: 'none', margin: 0, padding: 0}}>
+                                {foods.map((food, idx) => (
+                                    <li key={idx} style={{padding: '10px 0', fontSize: '14px', color: '#666', borderBottom: idx < foods.length - 1 ? '1px solid #e5e5e5' : 'none', lineHeight: '1.5'}}>
+                                        <span style={{color: '#1a1a1a', fontWeight: '500', marginRight: '8px'}}>•</span>
+                                        {food}
+                                    </li>
+                                ))}
+                            </ul>
+                        </div>
+
+                        {meal.supplements.length > 0 && (
+                            <div className="card">
+                                <h3 style={{fontSize: '16px', marginBottom: '12px', fontWeight: '600'}}>Compléments</h3>
+                                {meal.supplements.map((supp, idx) => (
+                                    <span key={idx} style={{display: 'inline-block', background: '#10b981', color: 'white', padding: '6px 12px', borderRadius: '6px', fontSize: '12px', marginRight: '8px', fontWeight: '500'}}>
+                                        {supp}
+                                    </span>
+                                ))}
+                            </div>
+                        )}
+
+                        <button
+                            className={`btn ${currentDayMeals[meal.id] ? 'btn-secondary' : 'btn-success'}`}
+                            onClick={() => {
+                                toggleMeal(meal.id);
+                                setSelectedMeal(null);
+                            }}
+                        >
+                            {currentDayMeals[meal.id] ? '✓ Marquer comme non consommé' : 'Marquer comme consommé'}
+                        </button>
+                    </div>
+                );
+            }
+
+            return (
+                <div className="content">
+                    <button className="back-btn" onClick={onBack}>← Accueil</button>
+
+                    <div className="card">
+                        <h3>Plan nutritionnel</h3>
+                        <p>Phase: <strong>{currentPhase.name}</strong></p>
+                        <p>Objectif: <strong>{currentPhase.cal} kcal/jour</strong></p>
+                    </div>
+
+                    <div className="phase-selector">
+                        {phases.map(p => (
+                            <button
+                                key={p.id}
+                                className={`phase-btn ${phase === p.id ? 'active' : ''}`}
+                                onClick={() => setPhase(p.id)}
+                            >
+                                {p.name}
+                            </button>
+                        ))}
+                    </div>
+
+                    <div style={{display: 'flex', justifyContent: 'space-between', alignItems: 'center', margin: '24px 0 12px 0'}}>
+                        <h3 style={{color: '#1a1a1a', fontSize: '16px', fontWeight: '600', margin: 0}}>Jour de la semaine</h3>
+                        <button
+                            onClick={resetWeek}
+                            style={{
+                                background: 'transparent',
+                                border: 'none',
+                                color: '#666',
+                                fontSize: '13px',
+                                cursor: 'pointer',
+                                padding: '4px 8px',
+                                fontWeight: '500'
+                            }}
+                        >
+                            Réinitialiser
+                        </button>
+                    </div>
+                    <div className="day-scroll-container" style={{display: 'flex', gap: '8px', marginBottom: '20px', overflowX: 'auto'}}>
+                        {daysOfWeek.map((day, idx) => {
+                            const dayNum = idx + 1;
+                            const dayMeals = meals[dayNum] || {};
+                            const dayCompleted = Object.values(dayMeals).filter(Boolean).length;
+                            return (
+                                <button
+                                    key={dayNum}
+                                    onClick={() => setCurrentDay(dayNum)}
+                                    style={{
+                                        flex: '1',
+                                        minWidth: '70px',
+                                        padding: '12px 8px',
+                                        border: currentDay === dayNum ? '2px solid #667eea' : '2px solid #ddd',
+                                        background: currentDay === dayNum ? '#667eea' : 'white',
+                                        color: currentDay === dayNum ? 'white' : '#333',
+                                        borderRadius: '8px',
+                                        cursor: 'pointer',
+                                        fontWeight: 'bold',
+                                        fontSize: '13px',
+                                        position: 'relative',
+                                        WebkitTapHighlightColor: 'transparent',
+                                        transition: 'all 0.2s ease'
+                                    }}
+                                >
+                                    <div>{day}</div>
+                                    <div style={{fontSize: '11px', marginTop: '4px', opacity: 0.8}}>
+                                        {dayCompleted}/{mealList.length}
+                                    </div>
+                                </button>
+                            );
+                        })}
+                    </div>
+
+                    <div className="progress-bar">
+                        <div className="progress-fill" style={{width: `${(totalCal / currentPhase.cal) * 100}%`}} />
+                    </div>
+                    <p style={{textAlign: 'center', margin: '10px 0', fontSize: '16px'}}>
+                        <strong>{totalCal}</strong> / {currentPhase.cal} kcal ({compliance}% compliance)
+                    </p>
+
+                    <h3 style={{margin: '24px 0 16px 0', color: '#1a1a1a', fontSize: '16px', fontWeight: '600'}}>Repas du jour</h3>
+
+                    {mealList.map(meal => (
+                        <div key={meal.id} className="meal-card">
+                            <div className="meal-header">
+                                <input
+                                    type="checkbox"
+                                    className="meal-checkbox"
+                                    checked={currentDayMeals[meal.id] || false}
+                                    onChange={() => toggleMeal(meal.id)}
+                                />
+                                <div className="meal-info">
+                                    <div className="meal-name">{meal.name}</div>
+                                    <div className="meal-time">{meal.time}</div>
+                                </div>
+                                <div className="meal-calories">{meal.cal} kcal</div>
+                            </div>
+                            <button
+                                className="btn btn-info"
+                                style={{padding: '10px', marginTop: '10px', fontSize: '14px'}}
+                                onClick={() => setSelectedMeal(meal.id)}
+                            >
+                                Voir détails
+                            </button>
+                        </div>
+                    ))}
+                </div>
+            );
+        }
+
+        // App principale
+        function App() {
+            const [screen, setScreen] = useState('home');
+            const [workout, setWorkout] = useState(null);
+            const [exerciseIdx, setExerciseIdx] = useState(0);
+
+            const selectWorkout = (type) => {
+                setWorkout(type);
+                setScreen('workout');
+            };
+
+            const startExercise = (idx) => {
+                setExerciseIdx(idx);
+                setScreen('exercise');
+            };
+
+            const goHome = () => {
+                setScreen('home');
+                setWorkout(null);
+            };
+
+            return (
+                <div className="app-container">
+                    <div className="header">
+                        <h1>FitTracker Pro</h1>
+                        <p>Coach personnel d'entraînement et nutrition</p>
+                    </div>
+
+                    {screen === 'home' && (
+                        <HomeScreen
+                            onSelectWorkout={selectWorkout}
+                            onNutrition={() => setScreen('nutrition')}
+                        />
+                    )}
+
+                    {screen === 'workout' && (
+                        <WorkoutView
+                            type={workout}
+                            onStart={startExercise}
+                            onBack={goHome}
+                        />
+                    )}
+
+                    {screen === 'exercise' && (
+                        <ExerciseView
+                            type={workout}
+                            index={exerciseIdx}
+                            onNext={startExercise}
+                            onBack={() => setScreen('workout')}
+                        />
+                    )}
+
+                    {screen === 'nutrition' && (
+                        <NutritionView onBack={goHome} />
+                    )}
+                </div>
+            );
+        }
+
+        // Render
+        const root = ReactDOM.createRoot(document.getElementById('root'));
+        root.render(<App />);
+    </script>
+</body>
+</html>
